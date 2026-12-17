@@ -1,7 +1,53 @@
+      
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SAID_BIHONA_TRUCK_SPEED_ANDROID_PROJECT.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: unzip -o SAID_BIHONA_TRUCK_SPEED_ANDROID_PROJECT.zip -d android-project
+
+      - name: Find Android project
+        run: |
+          SETTINGS_FILE=$(find android-project \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle not found"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$SETTINGS_FILE")" >> "$GITHUB_ENV"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Fix JVM target compatibility
         run: |
           cat > "$GITHUB_WORKSPACE/jvm17.init.gradle" <<'EOF'
           allprojects {
+            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+              sourceCompatibility = '1.8'
+              targetCompatibility = '1.8'
+            }
             tasks.configureEach {
               if (name.startsWith('compile') && name.endsWith('Kotlin')) {
                 kotlinOptions.jvmTarget = '1.8'
@@ -9,3 +55,13 @@
             }
           }
           EOF
+
+      - name: Build APK
+        run: gradle -I "$GITHUB_WORKSPACE/jvm17.init.gradle" -p "$PROJECT_DIR" assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAID-BIHONA-TRUCK-SPEED-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
