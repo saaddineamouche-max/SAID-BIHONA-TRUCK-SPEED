@@ -1,4 +1,5 @@
 
+
 name: Build Android APK
 
 on:
@@ -21,7 +22,7 @@ jobs:
 
       - name: Find Android project
         run: |
-          SETTINGS_FILE=$(find android-project -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          SETTINGS_FILE=$(find android-project \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
           if [ -z "$SETTINGS_FILE" ]; then
             echo "ERROR: settings.gradle not found"
             exit 1
@@ -41,7 +42,7 @@ jobs:
 
       - name: Fix JVM target compatibility
         run: |
-          cat > jvm17.init.gradle <<'EOF'
+          cat > "$GITHUB_WORKSPACE/jvm17.init.gradle" <<'EOF'
           allprojects {
             tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
               sourceCompatibility = '17'
@@ -56,7 +57,7 @@ jobs:
           EOF
 
       - name: Build APK
-        run: gradle -I jvm17.init.gradle -p "$PROJECT_DIR" assembleDebug
+        run: gradle -I "$GITHUB_WORKSPACE/jvm17.init.gradle" -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
