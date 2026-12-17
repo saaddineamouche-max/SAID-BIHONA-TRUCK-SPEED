@@ -43,41 +43,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Fix JVM target compatibility
-        run: |
-          cat > "$GITHUB_WORKSPACE/jvm17.init.gradle" <<'EOF'
-          allprojects {
-            tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-              sourceCompatibility = '1.8'
-              targetCompatibility = '1.8'
-            }
-            tasks.configureEach {
-              if (name.startsWith('compile') && name.endsWith('Kotlin')) {
-                kotlinOptions.jvmTarget = '1.8'
-              }
-            }
-          }
-          EOF
-
-      - name: Build APK
-        run: |
-          gradle -I "$GITHUB_WORKSPACE/jvm17.init.gradle" -p "$PROJECT_DIR" assembleDebug --stacktrace
-
-      - name: Find APK
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/apk-output"
-          find "$PROJECT_DIR" -type f -name '*.apk' -exec cp {} "$GITHUB_WORKSPACE/apk-output/" \;
-          test -n "$(find "$GITHUB_WORKSPACE/apk-output" -name '*.apk' -print -quit)"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SAID-BIHONA-TRUCK-SPEED-APK
-          path: apk-output/*.apk
-          if-no-files-found: error
-          retention-days: 7
+allprojects {
+    tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+        sourceCompatibility = '1.8'
+        targetCompatibility = '1.8'
+    }
+    tasks.configureEach {
+        if (name.startsWith('compile') && name.endsWith('Kotlin')) {
+            kotlinOptions.jvmTarget = '1.8'
+        }
+    }
+    afterEvaluate {
+        if (plugins.hasPlugin("com.android.application")) {
+            dependencies.add("implementation", "androidx.core:core:1.13.1")
+        }
+    }
+}
