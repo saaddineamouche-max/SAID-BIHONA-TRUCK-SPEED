@@ -42,22 +42,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Fix JVM target and add AndroidX Core
+      - name: Fix JVM target and AndroidX Core
         run: |
           cat > "$GITHUB_WORKSPACE/fix.init.gradle" <<'EOF'
           allprojects {
-              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
-                  sourceCompatibility = '17'
-                  targetCompatibility = '17'
-              }
-              tasks.configureEach {
-                  if (name.startsWith('compile') && name.endsWith('Kotlin')) {
-                      kotlinOptions.jvmTarget = '17'
-                  }
-              }
               afterEvaluate {
                   if (plugins.hasPlugin("com.android.application")) {
                       dependencies.add("implementation", "androidx.core:core:1.13.1")
+                  }
+              }
+          }
+
+          gradle.projectsEvaluated {
+              allprojects {
+                  tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach {
+                      sourceCompatibility = '17'
+                      targetCompatibility = '17'
+                  }
+
+                  tasks.configureEach {
+                      if (name.startsWith('compile') && name.endsWith('Kotlin')) {
+                          kotlinOptions.jvmTarget = '17'
+                      }
                   }
               }
           }
@@ -73,3 +79,4 @@ jobs:
           name: SAID-BIHONA-TRUCK-SPEED-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
