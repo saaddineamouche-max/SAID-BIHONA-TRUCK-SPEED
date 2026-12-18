@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'SAID_ABOUDRAR_بيحونا_SPEED_TRUCK_FINAL_SOURCE.zip'
+      - '00_النسخة_الصحيحة_دعاء_السفر_بعلم_المغرب.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -17,10 +17,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check project ZIP
-        run: test -f SAID_ABOUDRAR_بيحونا_SPEED_TRUCK_FINAL_SOURCE.zip
+        run: test -f '00_النسخة_الصحيحة_دعاء_السفر_بعلم_المغرب.zip'
 
       - name: Extract project
-        run: unzip -o SAID_ABOUDRAR_بيحونا_SPEED_TRUCK_FINAL_SOURCE.zip -d android-project
+        run: unzip -o '00_النسخة_الصحيحة_دعاء_السفر_بعلم_المغرب.zip' -d android-project
 
       - name: Find Android project
         run: |
@@ -79,4 +79,3 @@ jobs:
           name: SAID-BIHONA-TRUCK-SPEED-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
