@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'SAID_BIHONA_TRUCK_SPEED_دعاء_كامل_وعلم_المغرب.zip'
+      - 'SAID_BIHONA_TRUCK_SPEED_دعاء_وعلم_المغرب_مصحح.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -17,10 +17,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check project ZIP
-        run: test -f 'SAID_BIHONA_TRUCK_SPEED_دعاء_كامل_وعلم_المغرب.zip'
+        run: test -f 'SAID_BIHONA_TRUCK_SPEED_دعاء_وعلم_المغرب_مصحح.zip'
 
       - name: Extract project
-        run: unzip -o 'SAID_BIHONA_TRUCK_SPEED_دعاء_كامل_وعلم_المغرب.zip' -d android-project
+        run: unzip -o 'SAID_BIHONA_TRUCK_SPEED_دعاء_وعلم_المغرب_مصحح.zip' -d android-project
 
       - name: Find Android project
         run: |
